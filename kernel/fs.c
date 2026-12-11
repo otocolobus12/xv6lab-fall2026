@@ -107,6 +107,8 @@ balloc(uint dev, uint hint)
     hint = 0;
   for (uint n = 0; n < sb.size; n++) {
     uint b = 0;
+
+    b=(hint+n)%sb.size;  //hint+n을 sb.size로 나눈 나머지를 %로 계산하여 b의 값으로 할당하는 코드이다.
     // TODO ①  이번에 볼 블록 번호 b 를 정한다.
     //          - n == 0 이면 hint, 그다음 hint + 1, …
     //          - sb.size 에 닿으면 0 부터 다시 (나머지 연산 %)
@@ -467,9 +469,13 @@ bmap(struct inode *ip, uint bn)
   if (bn < NDIRECT) {
     if ((addr = ip->addrs[bn]) == 0) {
       uint hint = 0;
+
       // TODO ②  찾기 시작할 곳 hint 를 정한다.
-      //          - 파일의 첫 블록(bn == 0)   : 빈 묶음의 시작 → freegroup(ip->dev)
-      //          - 그다음 블록               : 바로 앞 블록 뒤 → ip->addrs[bn - 1] + 1
+      if (bn == 0)  //파일의 첫 블록(bn == 0): 빈 묶음의 시작 → freegroup(ip->dev)
+        hint = freegroup(ip->dev);
+      else  //그다음 블록: 바로 앞 블록 뒤 → ip->addrs[bn - 1] + 1
+        hint = ip->addrs[bn - 1] + 1;
+
       addr = balloc(ip->dev, hint);
       if (addr == 0)
         return 0;
